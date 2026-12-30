@@ -1,0 +1,48 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # AWS gives the registry credentials in exchange for the OIDC token of the job.
+    env:
+      REGISTRY: https://morganalabs-730335295563.d.codeartifact.us-east-1.amazonaws.com/pypi/python/simple/
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.11.25"
+
+      # The tests check each line a script prints with the SDK models. The SDK is not public yet: it is in the
+      # MorganaLabs package registry, and this role can only read it. These are the steps of the internal
+      # `morganalabs/ci/setup` action, which a public repository cannot use.
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::730335295563:role/github-actions-packages-read
+          aws-region: us-east-1
+      - name: Registry token
+        run: |
+          token=$(aws codeartifact get-authorization-token --domain morganalabs --domain-owner 730335295563 \
+            --duration-seconds 0 --query authorizationToken --output text)
+          echo "::add-mask::$token"
+          {
+            echo "UV_INDEX_MORGANALABS_USERNAME=aws"
+            echo "UV_INDEX_MORGANALABS_PASSWORD=$token"
+          } >> "$GITHUB_ENV"
+
+      - name: Tests
+        run: >-
+          uv run --no-project --python 3.12 --index "morganalabs=$REGISTRY"
+          --with-requirements tests/requirements.txt --with "morgana-bench-sdk>=0.7,<0.8"
+          pytest tests -q

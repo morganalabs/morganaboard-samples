@@ -19,7 +19,7 @@ Install the `mb` command line tool (macOS and Linux). For Windows, see the [rele
 curl -fsSL https://raw.githubusercontent.com/morganalabs/mb-cli/main/install.sh | bash
 ```
 
-Sign in with `mb login --url https://morganabench.morganalabs.ai`. For a runner that runs without a person, set `MB_TOKEN` to a scoped token instead.
+Sign in with `mb login --url https://morganabench.morganalabs.ai`. For a runner that runs without a person, use a scoped token instead. Put it in `MB_TOKEN`, then store it together with the server URL: `printf '%s' "$MB_TOKEN" | mb login --with-token --url https://morganabench.morganalabs.ai`.
 
 The [MorganaBoard CLI guide](https://morganabench.morganalabs.ai/docs/cli-guide/monitor/) describes the `mb monitor` commands. You must sign in to read it.
 
@@ -150,7 +150,7 @@ When there is no sample, the script counts why, and prints the counters on stder
 - Model calls but no message text: `no_content_traces`. The first time, the script also prints which setting to turn on.
 - No user message with text: `unmapped_traces`.
 
-What `capture-otlp.py` was tested with. Each recording was made with a mocked model and no real model calls. The names in brackets are the recordings of these tests.
+What `capture-otlp.py` was tested with. Each recording was made with a mocked model and no real model calls. The names in brackets are the recordings in `tests/fixtures`.
 
 | | What |
 |---|---|
@@ -209,3 +209,13 @@ A script is any program that reads lines on stdin and writes lines on stdout. Th
 - A capture script writes one sample for each line: `{"id"?, "inputs": {"messages": [...]}, "outputs": {"response": "...", "environment": {"user_time": "2026-01-01T10:00:00Z"}}}`.
 - You need no library to read or write a line.
 - Test your script with `mb monitor run --pull` and `mb monitor capture --dry-run`.
+
+## Tests
+
+`tests/` has the tests of the scripts. Run them with:
+
+```bash
+uv run --no-project --with-requirements tests/requirements.txt pytest tests
+```
+
+Some tests check each line against the models of the MorganaBench SDK. The SDK is not public yet: without it, those checks are skipped.

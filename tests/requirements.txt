@@ -1,0 +1,6 @@
+# What the tests need. CI also installs the SDK, `morgana-bench-sdk`, which is not public yet (see sdk_contract.py).
+pytest
+pydantic
+opentelemetry-proto>=1.20
+opentelemetry-sdk
+opentelemetry-exporter-otlp-proto-common
