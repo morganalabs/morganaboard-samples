@@ -30,7 +30,7 @@ the model call that ENDED last. If your agent calls a model first for something 
 a router), or last (a judge, a title), the sample holds that internal text: edit build_sample() to pick your calls,
 or make read_llm_call() return None for the calls that do not belong to the conversation.
 
-Tested with (mocked model, no real calls; the recordings are in tests/fixtures, see its README.md):
+Tested with (mocked model, no real calls; the names on the right are the recordings of these tests):
   opentelemetry-instrumentation-openai-v2 2.4b0, content in spans   recorded_otel_openai_v2
   opentelemetry-instrumentation-openai 0.64.1 (OpenLLMetry)         recorded_openllmetry_openai
   opentelemetry-instrumentation-openai 0.40.14 (old OpenLLMetry)    recorded_openllmetry_openai_old

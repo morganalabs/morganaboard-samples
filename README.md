@@ -19,7 +19,7 @@ Install the `mb` command line tool (macOS and Linux). For Windows, see the [rele
 curl -fsSL https://raw.githubusercontent.com/morganalabs/mb-cli/main/install.sh | bash
 ```
 
-Sign in with `mb login --url https://morganabench.morganalabs.ai`. For a runner that runs without a person, set `MB_TOKEN` to a scoped token instead.
+Sign in with `mb login --url https://morganabench.morganalabs.ai`. For a runner that runs without a person, use a scoped token instead. Put it in `MB_TOKEN`, then store it together with the server URL: `printf '%s' "$MB_TOKEN" | mb login --with-token --url https://morganabench.morganalabs.ai`.
 
 The [MorganaBoard CLI guide](https://morganabench.morganalabs.ai/docs/cli-guide/monitor/) describes the `mb monitor` commands. You must sign in to read it.
 
